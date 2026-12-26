@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quiz Competition Master</title>
+<meta name="description" content="A simple offline quiz competition scoreboard for two teams, with timer and score tracking.">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui;background:#f6f5f1;color:#1c1b18}header{display:flex;justify-content:space-around;align-items:center;padding:18px;background:#fff;position:sticky;top:0;border-bottom:1px solid #ddd}header input{width:38%;padding:10px;border:1px solid #ddd;border-radius:8px}header b{font-size:2rem}main{max-width:720px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{padding:11px;border:1px solid #ddd;border-radius:8px;background:#fff;font:inherit;cursor:pointer}button.good{background:#15803d;color:#fff}button.bad{background:#b91c1c;color:#fff}#timer{font-size:2.5rem;font-weight:700}nav{display:flex;gap:8px;flex-wrap:wrap}nav button.active{background:#c2410c;color:#fff}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}
+</style></head><body>
+<header><input id="a" value="Team A" aria-label="Team A name"><b id="sa">0</b><span>VS</span><b id="sb">0</b><input id="b" value="Team B" aria-label="Team B name"></header>
+<main><h1>Quiz Competition Master</h1><p>Two-team quiz scoreboard · Timer · Offline score tracking</p>
+<nav><button class="active" onclick="tab('quiz',this)">Quiz</button><button onclick="tab('board',this)">Scoreboard</button><button onclick="reset()">Reset scores</button></nav>
+<section id="quiz"><div class="card"><h2>Question timer</h2><div id="timer">20</div><button onclick="start()">Start / Pause</button> <button onclick="resetTimer()">Reset timer</button></div>
+<div class="card"><h2>Update points</h2><p>Correct answer: +10 points · Wrong answer: −5 points</p><div class="grid"><button class="good" onclick="score(0,10)">+10 Team A</button><button class="good" onclick="score(1,10)">+10 Team B</button><button class="bad" onclick="score(0,-5)">−5 Team A</button><button class="bad" onclick="score(1,-5)">−5 Team B</button></div></div></section>
+<section id="board" class="card" hidden><h2>Live scoreboard</h2><table><tr><th>Team</th><th>Points</th></tr><tr><td id="na">Team A</td><td id="pa">0</td></tr><tr><td id="nb">Team B</td><td id="pb">0</td></tr></table><h2 id="winner"></h2></section>
+</main><script>
+let scores=[0,0],time=20,tick=null;const $=id=>document.getElementById(id);
+function draw(){ $('sa').textContent=scores[0];$('sb').textContent=scores[1];$('na').textContent=$('a').value;$('nb').textContent=$('b').value;$('pa').textContent=scores[0];$('pb').textContent=scores[1];$('winner').textContent=scores[0]===scores[1]?'Scores are tied':scores[0]>scores[1]?$('a').value+' is leading':$('b').value+' is leading';}
+function score(t,n){scores[t]=Math.max(0,scores[t]+n);draw()}
+function tab(which,btn){$('quiz').hidden=which!=='quiz';$('board').hidden=which!=='board';document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');draw()}
+function reset(){if(confirm('Reset both teams scores?')){scores=[0,0];draw()}}
+function resetTimer(){clearInterval(tick);tick=null;time=20;$('timer').textContent=time}
+function start(){if(tick){clearInterval(tick);tick=null;return}tick=setInterval(()=>{time--;if(time<=0){time=0;clearInterval(tick);tick=null} $('timer').textContent=time},1000)}
+$('a').addEventListener('input',draw);$('b').addEventListener('input',draw);draw();
+</script></body></html>
